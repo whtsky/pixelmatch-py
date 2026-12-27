@@ -42,6 +42,13 @@ def pixelmatch(
     :param fail_fast: if true, will return after first different pixel. Defaults to false
     :return: number of pixels that are different or 1 if fail_fast == true
     """
+    if img1.size != img2.size:
+        raise ValueError("Image sizes do not match.", img1.size, img2.size)
+    if output is not None and output.size != img1.size:
+        raise ValueError(
+            "Diff image size does not match img1 & img2.", img1.size, output.size
+        )
+
     width, height = img1.size
     img1_rgba = img1.convert("RGBA")
     img2_rgba = img2.convert("RGBA")
@@ -54,8 +61,7 @@ def pixelmatch(
             _draw_grayscale(img1_rgba, alpha, output)
         return 0
 
-    # core.pixelmatch doesn't read output_data, so initialize with zeros;
-    # img1 should be the same size as output (and will error in .frombytes otherwise)
+    # core.pixelmatch doesn't read output_data, so initialize with zeros.
     output_data = bytearray(len(img1_bytes)) if output is not None else None
 
     diff_pixels = core.pixelmatch(
