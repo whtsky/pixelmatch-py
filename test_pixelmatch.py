@@ -141,6 +141,25 @@ def test_PIL_pixelmatch(
     assert mismatch == mismatch2, "number of mismatched pixels without diff"
 
 
+@pytest.mark.parametrize("color", ["black", "white"])
+def test_PIL_pixelmatch_rejects_different_input_dimensions(color):
+    img1 = Image.new("RGBA", (2, 3), "black")
+    img2 = Image.new("RGBA", (3, 2), color)
+
+    with pytest.raises(ValueError, match="Image sizes do not match"):
+        PIL.pixelmatch(img1, img2)
+
+
+@pytest.mark.parametrize("color", ["black", "white"])
+def test_PIL_pixelmatch_rejects_different_output_dimensions(color):
+    img1 = Image.new("RGBA", (2, 3), "black")
+    img2 = Image.new("RGBA", img1.size, color)
+    output = Image.new("RGBA", (3, 2))
+
+    with pytest.raises(ValueError, match="Diff image size"):
+        PIL.pixelmatch(img1, img2, output)
+
+
 def test_PIL_pixelmatch_identical_images_diff_mask_output_stays_blank(benchmark):
     """
     When diff_mask=True and images are identical, output must remain blank
